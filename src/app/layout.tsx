@@ -101,7 +101,7 @@ const jsonLdOrg = {
   },
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+91 92402 15087",
+    "telephone": "+91 80652 57772",
     "contactType": "admissions",
     "email": "admissions.cse@iiitdwd.ac.in",
     "areaServed": "IN",

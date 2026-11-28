@@ -380,8 +380,8 @@ export default function SpecializationDetailView({ data }: SpecializationDetailV
                   <div className="text-xs space-y-2 pt-1 font-roboto">
                     <div>
                       <span className="text-slate-400 block text-[11px]">Helpline</span>
-                      <a href="tel:9240215087" className="font-bold text-[#193654] hover:text-[#8b1c2e]">
-                        +91 92402 15087
+                      <a href="tel:+918065257772" className="font-bold text-[#193654] hover:text-[#8b1c2e]">
+                        +91 80652 57772
                       </a>
                     </div>
                     <div>

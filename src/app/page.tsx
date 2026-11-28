@@ -4,7 +4,6 @@ import AnnouncementTicker from "@/components/AnnouncementTicker";
 import ProgramOverview from "@/components/ProgramOverview";
 import AboutSection from "@/components/AboutSection";
 import SpecializationsSection from "@/components/SpecializationsSection";
-import ProgramHighlights from "@/components/ProgramHighlights";
 import ToolsMastered from "@/components/ToolsMastered";
 import CampusImmersionSection from "@/components/CampusImmersionSection";
 import FeeAndEmiSection from "@/components/FeeAndEmiSection";
@@ -24,7 +23,6 @@ export default function HomePage() {
       <AnnouncementTicker />
       <ProgramOverview />
       <SpecializationsSection />
-      <ProgramHighlights />
       <WhyChooseUs />
       <AboutSection />
       <ToolsMastered />

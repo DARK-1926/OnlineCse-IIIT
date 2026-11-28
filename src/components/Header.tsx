@@ -46,11 +46,11 @@ export default function Header({ onOpenBrochureModal }: HeaderProps) {
             </a>
             <span className="text-slate-600">|</span>
             <a 
-              href="tel:9240215087" 
+              href="tel:+918065257772" 
               className="hover:text-[#CCE70B] transition-colors flex items-center gap-1.5 font-semibold text-white"
             >
               <Phone className="w-3.5 h-3.5 text-[#CCE70B]" />
-              <span>+91 92402 15087</span>
+              <span>+91 80652 57772</span>
             </a>
           </div>
         </div>

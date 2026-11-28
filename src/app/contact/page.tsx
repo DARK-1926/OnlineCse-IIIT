@@ -43,19 +43,13 @@ export default function ContactPage() {
                     <Phone className="w-5 h-5" />
                   </div>
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block font-mono">
-                    Phone Numbers
+                    Phone Helpline
                   </span>
                   <a 
-                    href="tel:9240215087" 
+                    href="tel:+918065257772" 
                     className="text-base font-bold text-[#193654] hover:text-[#8b1c2e] block transition-colors font-grotesk"
                   >
-                    +91 92402 15087
-                  </a>
-                  <a 
-                    href="tel:08047493960" 
-                    className="text-sm font-semibold text-slate-700 hover:text-[#8b1c2e] block transition-colors font-roboto"
-                  >
-                    +91 80474 93960
+                    +91 80652 57772
                   </a>
                   <span className="text-[11px] text-slate-500 block pt-1 font-roboto">
                     Mon - Sat, 9:30 AM to 6:00 PM IST

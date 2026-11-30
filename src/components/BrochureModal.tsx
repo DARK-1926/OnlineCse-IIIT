@@ -59,7 +59,9 @@ export default function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
 
       // Trigger automatic secure download
       const link = document.createElement("a");
-      link.href = "/docs/Hybrid_MTech_CSE_Brochure.pdf";
+      link.href = "https://assets.iiitdwd.ac.in/docs/M.Tech_CSE.pdf";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       link.download = "IIIT_Dharwad_Hybrid_MTech_CSE_Curriculum.pdf";
       document.body.appendChild(link);
       link.click();
@@ -114,7 +116,9 @@ export default function BrochureModal({ isOpen, onClose }: BrochureModalProps) {
               </p>
               <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
                 <a
-                  href="/docs/Hybrid_MTech_CSE_Brochure.pdf"
+                  href="https://assets.iiitdwd.ac.in/docs/M.Tech_CSE.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   download="IIIT_Dharwad_Hybrid_MTech_CSE_Curriculum.pdf"
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#193654] hover:bg-[#14293f] text-white font-bold text-xs uppercase tracking-wider rounded-lg font-grotesk transition-all shadow-sm"
                 >

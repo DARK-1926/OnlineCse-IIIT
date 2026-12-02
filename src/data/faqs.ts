@@ -31,7 +31,7 @@ export const faqsData: FaqItem[] = [
     id: "faq-4",
     category: "Eligibility and Admissions",
     question: "What are the eligibility criteria for the M.Tech in CSE program?",
-    answer: "Qualifications Required: Candidates must hold a B.E. / B.Tech degree in any engineering discipline OR an MCA / M.Sc in Computer Science, IT, Mathematics, Statistics, or Data Science from an AICTE/UGC recognized university. Both freshers and working professionals are eligible to apply. Minimum Academic Cutoffs: General / OBC / EWS candidates require a minimum of 60% aggregate marks (or 6.0 CGPA/CPI on a 10-point scale); SC / ST / PwD candidates require a minimum of 55% aggregate marks (or 5.5 CGPA/CPI on a 10-point scale)."
+    answer: "Qualifications Required: Candidates must hold a B.E. / B.Tech degree in any engineering discipline OR an MCA / M.Sc in Computer Science, IT, Mathematics, Statistics, or Data Science from an AICTE recognized university. Both freshers and working professionals are eligible to apply. Minimum Academic Cutoffs: General / OBC / EWS candidates require a minimum of 60% aggregate marks (or 6.0 CGPA/CPI on a 10-point scale); SC / ST / PwD candidates require a minimum of 55% aggregate marks (or 5.5 CGPA/CPI on a 10-point scale)."
   },
   {
     id: "faq-5",
@@ -107,7 +107,7 @@ export const faqsData: FaqItem[] = [
     id: "faq-16",
     category: "Degree, PhD & Career",
     question: "Is this degree equivalent to a full-time on-campus M.Tech, and am I eligible for a Ph.D.?",
-    answer: "Yes. The Master of Technology (M.Tech) in Computer Science & Engineering is conferred by IIIT Dharwad as an Institute of National Importance by an Act of Parliament. It carries statutory parity to full-time postgraduate degrees and fulfills all UGC/AICTE criteria for higher doctoral studies (Ph.D.) in India and abroad."
+    answer: "Yes. The Master of Technology (M.Tech) in Computer Science & Engineering is conferred by IIIT Dharwad as an Institute of National Importance by an Act of Parliament. It carries statutory parity to full-time postgraduate degrees and fulfills all AICTE criteria for higher doctoral studies (Ph.D.) in India and abroad."
   },
   {
     id: "faq-17",

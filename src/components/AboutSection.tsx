@@ -49,7 +49,7 @@ export default function AboutSection() {
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#8b1c2e]" />
-                <span>Full-time equivalent M.Tech with PhD eligibility & UGC recognized 60-credit structure</span>
+                <span>Full-time equivalent M.Tech with PhD eligibility & recognized 60-credit structure</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#8b1c2e]" />

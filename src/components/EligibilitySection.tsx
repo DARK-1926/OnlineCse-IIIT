@@ -46,7 +46,7 @@ export default function EligibilitySection() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span>Degrees from AICTE / UGC recognized institutions</span>
+                <span>Degrees from AICTE recognized institutions</span>
               </li>
             </ul>
           </div>

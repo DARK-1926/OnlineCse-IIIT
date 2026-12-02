@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     "M.Tech Cloud Computing DevOps",
     "M.Tech for Working Professionals",
     "Institute of National Importance M.Tech",
-    "AICTE UGC Degree Equivalent",
+    "AICTE Degree Equivalent",
   ],
   authors: [{ name: "IIIT Dharwad" }],
   creator: "Indian Institute of Information Technology Dharwad",
@@ -190,7 +190,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/images/logo.webp" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }}

@@ -1,165 +1,100 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-// ==========================================
-// IN-MEMORY SLIDING WINDOW RATE LIMITER
-// ==========================================
-interface RateLimitRecord {
-  count: number;
-  resetTime: number;
-}
+// Per-instance fixed-window rate limiter. On multi-instance / serverless deployments
+// each instance keeps its own counters; use a shared store (e.g. Redis) for a global limit.
+const RATE_LIMIT = 30;
+const WINDOW_MS = 60 * 1000;
+const MAX_TRACKED_CLIENTS = 5000;
 
-const rateLimitMap = new Map<string, RateLimitRecord>();
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 
-function checkRateLimit(ip: string, limit: number, windowMs: number): { allowed: boolean; remaining: number; resetSec: number } {
+function checkRateLimit(key: string): { allowed: boolean; remaining: number; resetSec: number } {
   const now = Date.now();
-  const record = rateLimitMap.get(ip);
 
-  // Lazy clean if map grows beyond 5000 items
-  if (rateLimitMap.size > 5000) {
-    for (const [key, item] of rateLimitMap.entries()) {
-      if (now > item.resetTime) {
-        rateLimitMap.delete(key);
-      }
+  if (rateLimitMap.size >= MAX_TRACKED_CLIENTS) {
+    for (const [k, item] of rateLimitMap) {
+      if (now > item.resetTime) rateLimitMap.delete(k);
     }
+    // Hard cap so a flood of unique keys cannot grow memory without bound.
+    if (rateLimitMap.size >= MAX_TRACKED_CLIENTS) rateLimitMap.clear();
   }
 
+  const record = rateLimitMap.get(key);
   if (!record || now > record.resetTime) {
-    rateLimitMap.set(ip, {
-      count: 1,
-      resetTime: now + windowMs,
-    });
-    return {
-      allowed: true,
-      remaining: limit - 1,
-      resetSec: Math.ceil(windowMs / 1000),
-    };
+    rateLimitMap.set(key, { count: 1, resetTime: now + WINDOW_MS });
+    return { allowed: true, remaining: RATE_LIMIT - 1, resetSec: WINDOW_MS / 1000 };
   }
 
-  if (record.count >= limit) {
-    const resetSec = Math.ceil((record.resetTime - now) / 1000);
-    return {
-      allowed: false,
-      remaining: 0,
-      resetSec: Math.max(1, resetSec),
-    };
+  const resetSec = Math.max(1, Math.ceil((record.resetTime - now) / 1000));
+  if (record.count >= RATE_LIMIT) {
+    return { allowed: false, remaining: 0, resetSec };
   }
 
   record.count += 1;
-  return {
-    allowed: true,
-    remaining: limit - record.count,
-    resetSec: Math.ceil((record.resetTime - now) / 1000),
-  };
+  return { allowed: true, remaining: RATE_LIMIT - record.count, resetSec };
 }
 
-// ==========================================
-// MALICIOUS CYBERSECURITY PATTERNS
-// ==========================================
-const SQL_INJECTION_REGEX = /(\b(union\s+all\s+select|union\s+select|insert\s+into|drop\s+table|update\s+.*\s+set|delete\s+from|exec(\s*\(|\s+)|sp_executesql)\b|--|\/\*|\*\/|'\s*or\s*'1'='1|'\s*or\s*1=1)/i;
-const XSS_REGEX = /(<script\b[^>]*>|javascript:|data:text\/html|vbscript:|on(load|error|click|mouseover|submit)\s*=)/i;
-const PATH_TRAVERSAL_REGEX = /(\.\.[\/\\]|%2e%2e[\/\\]|\/etc\/passwd|\/etc\/shadow|c:\\windows)/i;
-const NULL_BYTE_REGEX = /%00|\\0/;
-const BLOCKED_USER_AGENTS = /(sqlmap|nikto|acunetix|wpscan|dirbuster|nmap|masscan|zgrab|nessus|openvas|hydra|havij)/i;
+/**
+ * The left-most X-Forwarded-For entry is supplied by the client and can be spoofed to
+ * dodge rate limiting. Prefer X-Real-IP (set by the edge proxy), else the right-most
+ * XFF entry, which is the one appended by the closest trusted proxy.
+ */
+function getClientIp(request: NextRequest): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const hops = forwarded.split(",").map((h) => h.trim()).filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+  }
+  return "unknown";
+}
+
+function jsonError(message: string, status: number, headers: Record<string, string> = {}) {
+  return NextResponse.json({ error: message }, { status, headers });
+}
 
 export function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const userAgent = request.headers.get("user-agent") || "";
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-             request.headers.get("x-real-ip") || 
-             "127.0.0.1";
+  const { pathname } = request.nextUrl;
 
-  // 1. Block Automated Vulnerability Scanners
-  if (BLOCKED_USER_AGENTS.test(userAgent)) {
-    return new NextResponse(
-      JSON.stringify({ error: "Access denied by security firewall." }),
-      { status: 403, headers: { "Content-Type": "application/json" } }
-    );
+  if (pathname === "/api/health") {
+    return NextResponse.next();
   }
 
-  // 2. Block Malicious Injection Signatures in URL / Query
-  let fullUrlDecoded = "";
-  try {
-    fullUrlDecoded = decodeURIComponent((pathname + search).replace(/\+/g, " "));
-  } catch {
-    fullUrlDecoded = pathname + search;
-  }
-  if (
-    SQL_INJECTION_REGEX.test(fullUrlDecoded) ||
-    XSS_REGEX.test(fullUrlDecoded) ||
-    PATH_TRAVERSAL_REGEX.test(fullUrlDecoded) ||
-    NULL_BYTE_REGEX.test(pathname + search)
-  ) {
-    return new NextResponse(
-      JSON.stringify({ error: "Security Exception: Malicious payload blocked." }),
-      { status: 400, headers: { "Content-Type": "application/json" } }
-    );
+  const { allowed, remaining, resetSec } = checkRateLimit(getClientIp(request));
+  if (!allowed) {
+    return jsonError("Rate limit exceeded. Too many requests. Please try again later.", 429, {
+      "Retry-After": String(resetSec),
+      "X-RateLimit-Limit": String(RATE_LIMIT),
+      "X-RateLimit-Remaining": "0",
+      "X-RateLimit-Reset": String(resetSec),
+    });
   }
 
-  // 3. API Route Protections (Rate Limit + Anti-CSRF)
-  if (pathname.startsWith("/api/")) {
-    if (pathname === "/api/health" || pathname === "/api/ready") {
-      return NextResponse.next();
-    }
-
-    const { allowed, remaining, resetSec } = checkRateLimit(`api_${ip}`, 30, 60 * 1000);
-
-    if (!allowed) {
-      return new NextResponse(
-        JSON.stringify({
-          error: "Rate limit exceeded. Too many requests. Please try again later.",
-          retryAfter: resetSec,
-        }),
-        {
-          status: 429,
-          headers: {
-            "Content-Type": "application/json",
-            "Retry-After": resetSec.toString(),
-            "X-RateLimit-Limit": "30",
-            "X-RateLimit-Remaining": "0",
-            "X-RateLimit-Reset": resetSec.toString(),
-          },
-        }
-      );
-    }
-
-    // Origin check for state-modifying requests
-    if (["POST", "PUT", "DELETE", "PATCH"].includes(request.method)) {
-      const origin = request.headers.get("origin");
-      const host = request.headers.get("host");
-
-      if (origin && host) {
-        try {
-          const originUrl = new URL(origin);
-          const isSameHost = originUrl.host === host;
-          const isLocal = originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1";
-
-          if (!isSameHost && !isLocal) {
-            return new NextResponse(
-              JSON.stringify({ error: "Cross-Origin request blocked." }),
-              { status: 403, headers: { "Content-Type": "application/json" } }
-            );
-          }
-        } catch {
-          return new NextResponse(
-            JSON.stringify({ error: "Malformed origin header." }),
-            { status: 400, headers: { "Content-Type": "application/json" } }
-          );
-        }
+  // CSRF defence: state-changing requests must come from this site.
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("host");
+    if (origin && host) {
+      let originHost: string;
+      try {
+        originHost = new URL(origin).host;
+      } catch {
+        return jsonError("Malformed origin header.", 400);
+      }
+      if (originHost !== host) {
+        return jsonError("Cross-Origin request blocked.", 403);
       }
     }
-
-    const response = NextResponse.next();
-    response.headers.set("X-RateLimit-Limit", "30");
-    response.headers.set("X-RateLimit-Remaining", remaining.toString());
-    return response;
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  response.headers.set("X-RateLimit-Limit", String(RATE_LIMIT));
+  response.headers.set("X-RateLimit-Remaining", String(remaining));
+  return response;
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images/.*).*)",
-  ],
+  matcher: ["/api/:path*"],
 };

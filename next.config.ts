@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const securityHeaders = [
   // Prevent clickjacking by forbidding embedding this site in external frames
   {
@@ -26,12 +28,11 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
-  // Enable XSS filtering built into modern browsers
+  // Legacy XSS auditor is removed from modern browsers and could itself be abused; disable it.
   {
     key: "X-XSS-Protection",
-    value: "1; mode=block",
+    value: "0",
   },
-  // Disable DNS prefetching to protect privacy
   {
     key: "X-DNS-Prefetch-Control",
     value: "on",
@@ -45,17 +46,19 @@ const securityHeaders = [
     key: "Cross-Origin-Resource-Policy",
     value: "cross-origin",
   },
-  // Content Security Policy - Allows YouTube embeds, Google Maps embeds, and necessary CDNs
+  // YouTube and Google Maps run inside iframes, so they only need frame-src, not script-src.
+  // 'unsafe-eval' is only required by the dev server (React Fast Refresh).
   {
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.youtube.com https://s.ytimg.com https://maps.googleapis.com https://maps.google.com",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
-      "img-src 'self' data: blob: https://iiitdwd.ac.in https://assets.iiitdwd.ac.in https://onlinecse.iiitdwd.ac.in https://images.unsplash.com https://i.ytimg.com https://*.ytimg.com https://*.google.com https://*.googleapis.com https://*.gstatic.com https://maps.gstatic.com",
-      "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com https://maps.googleapis.com",
-      "connect-src 'self' https://www.youtube.com https://*.google.com https://*.googleapis.com",
+      "img-src 'self' data: blob: https://iiitdwd.ac.in https://assets.iiitdwd.ac.in https://onlinecse.iiitdwd.ac.in",
+      "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com",
+      "connect-src 'self'",
+      "object-src 'none'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -65,38 +68,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Disable the X-Powered-By header to prevent server identification
   poweredByHeader: false,
-  // Enable gzip/brotli compression
-  compress: true,
   images: {
     unoptimized: true,
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "iiitdwd.ac.in",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "assets.iiitdwd.ac.in",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "onlinecse.iiitdwd.ac.in",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        pathname: "/**",
-      },
+      { protocol: "https", hostname: "iiitdwd.ac.in", pathname: "/**" },
+      { protocol: "https", hostname: "assets.iiitdwd.ac.in", pathname: "/**" },
+      { protocol: "https", hostname: "onlinecse.iiitdwd.ac.in", pathname: "/**" },
     ],
   },
   async headers() {

@@ -12,7 +12,7 @@ export default function InquiryForm() {
     qualification: "B.Tech / B.E.",
     city: "",
     website_hp: "", // Honeypot field for bot protection
-    consent: true,
+    consent: false,
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -99,7 +99,7 @@ export default function InquiryForm() {
               qualification: "B.Tech / B.E.",
               city: "",
               website_hp: "",
-              consent: true,
+              consent: false,
             });
           }}
           className="text-xs text-[#8b1c2e] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer pt-2"
